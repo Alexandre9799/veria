@@ -1,0 +1,67 @@
+/* ============================================ */
+/* FICHIER : src/styles/variables.css            */
+/* RÔLE : Variables globales (couleurs, polices) */
+/* ============================================ */
+
+:root {
+  /* Couleurs VERIA */
+  --bg: #ffffff;
+  --ink: #111111;
+  --ink-soft: #555555;
+  --ink-mute: #9a9a9a;
+  --line: #e6e6e6;
+
+  /* Typographie */
+  --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --tracking-title: 0.18em;
+  --tracking-label: 0.12em;
+}
+
+/* Reset de base */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Titres */
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-title);
+}
+
+/* Boutons de base */
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Images */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Focus accessible (clavier) */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
