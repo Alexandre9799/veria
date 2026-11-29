@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { getProductImage } from '../data/products.js'
 import { useApp } from '../context/AppContext.jsx'
@@ -15,8 +15,35 @@ export default function ProductView({
   const [shake, setShake] = useState(false)
   const [quantity, setQuantity] = useState(1)
 
+  // --- PRÉCHARGEMENT DES IMAGES ---
+  // Dès l'ouverture de la fiche, on télécharge en arrière-plan toutes les vues
+  // (face, arrière, porté) de toutes les couleurs. Ainsi, le premier clic sur une
+  // couleur ou une vue est instantané : l'image est déjà dans le cache du navigateur.
+  useEffect(() => {
+    const colors = product.colors || []
+    // La couleur affichée est préchargée en premier, puis les autres
+    const ordered = [
+      ...colors.filter((c) => c.id === colorId),
+      ...colors.filter((c) => c.id !== colorId),
+    ]
+    ordered.forEach((color) => {
+      ['front', 'back', 'wear'].forEach((view) => {
+        const url = color.images?.[view]
+        if (!url) return
+        const img = new Image()
+        img.src = url
+        // decode() prépare l'image pour l'affichage (évite un saccade à la première rotation)
+        if (img.decode) img.decode().catch(() => {})
+      })
+    })
+  }, [product, colorId])
+
   const image = getProductImage(product, colorId, side)
-  const imageKey = `${product.id}-${colorId}-${side}`
+
+  // Au tout premier affichage, colorId est vide puis remplacé par la première couleur.
+  // On utilise donc la couleur réellement affichée pour la clé, afin d'éviter une double animation.
+  const shownColorId = colorId ?? product.colors?.[0]?.id
+  const imageKey = `${product.id}-${shownColorId}-${side}`
 
   function handleAdd() {
     if (!size) {

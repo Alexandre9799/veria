@@ -3,6 +3,9 @@
 /* RÔLE : Variables globales (couleurs, polices) */
 /* ============================================ */
 
+/* Police serif élégante pour les titres (chargée ici, index.html reste intact) */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap');
+
 :root {
   /* Couleurs VERIA */
   --bg: #ffffff;
@@ -11,10 +14,26 @@
   --ink-mute: #9a9a9a;
   --line: #e6e6e6;
 
+  /* Couleurs ajoutées : or du logo, blanc cassé pour les panneaux, rouge d'alerte */
+  --gold: #b8923f;
+  --gold-dark: #8f6d27;
+  --gold-soft: #f3ead7;
+  --bg-soft: #faf8f4;
+  --danger: #d64545;
+
   /* Typographie */
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --tracking-title: 0.18em;
   --tracking-label: 0.12em;
+
+  /* Formes, ombres et animations ajoutées */
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 6px 24px rgba(17, 17, 17, 0.06);
+  --shadow-lift: 0 14px 36px rgba(17, 17, 17, 0.12);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --speed: 0.25s;
 }
 
 /* Reset de base */
@@ -62,6 +81,12 @@ img {
 
 /* Focus accessible (clavier) */
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
+}
+
+/* Sélection de texte aux couleurs de la marque */
+::selection {
+  background: var(--gold-soft);
+  color: var(--ink);
 }

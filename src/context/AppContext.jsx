@@ -10,6 +10,73 @@ import { supabase } from '../lib/supabase.js'
 
 const AppContext = createContext()
 
+// --- ALLÈGEMENT DES PHOTOS ---
+// Avant l'envoi vers Supabase, chaque photo est redimensionnée et compressée.
+// Les photos de téléphone (3 à 8 Mo) deviennent des fichiers de quelques centaines de Ko :
+// le site charge beaucoup plus vite, surtout avec les données mobiles.
+const MAX_SIDE = 1400                    // taille maximale (en pixels) du plus grand côté
+const MIN_SIZE_TO_COMPRESS = 300 * 1024  // en dessous de 300 Ko, la photo est gardée telle quelle
+const QUALITY = 0.85                     // qualité de compression (0 à 1), invisible à l'œil à 0.85
+
+// Lit l'image en tenant compte de l'orientation du téléphone (photos prises à la verticale)
+function loadBitmap(file) {
+  const viaImageTag = () =>
+    new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file)
+      const img = new Image()
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
+      img.onerror = (err) => { URL.revokeObjectURL(url); reject(err) }
+      img.src = url
+    })
+
+  if (window.createImageBitmap) {
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(viaImageTag)
+  }
+  return viaImageTag()
+}
+
+// Renvoie la photo allégée, ou la photo d'origine si l'allègement n'est pas possible ou pas utile
+async function compressImage(file) {
+  try {
+    // On ne touche pas aux fichiers qui ne sont pas des photos classiques
+    if (!file.type.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') return file
+    // Les petites photos sont déjà légères
+    if (file.size < MIN_SIZE_TO_COMPRESS) return file
+
+    const bitmap = await loadBitmap(file)
+    const ratio = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const width = Math.round(bitmap.width * ratio)
+    const height = Math.round(bitmap.height * ratio)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+
+    // PNG (souvent à fond transparent) -> WebP, qui garde la transparence. Les autres -> JPEG
+    const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg'
+    if (outType === 'image/jpeg') {
+      // Le JPEG n'a pas de transparence : on met un fond blanc
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, width, height)
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    if (bitmap.close) bitmap.close()
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, outType, QUALITY))
+    // Si le navigateur n'a pas pu compresser, ou si le résultat est plus lourd, on garde l'original
+    if (!blob || blob.type !== outType || blob.size >= file.size) return file
+
+    const baseName = file.name.replace(/\.[^/.]+$/, '')
+    const ext = outType === 'image/webp' ? 'webp' : 'jpg'
+    return new File([blob], `${baseName}.${ext}`, { type: outType })
+  } catch (err) {
+    // En cas de souci, on envoie la photo d'origine : l'ajout du produit ne doit jamais être bloqué
+    console.warn('Allègement de la photo impossible, envoi de la photo d\'origine :', err)
+    return file
+  }
+}
+
 export function AppProvider({ children }) {
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
@@ -68,10 +135,19 @@ export function AppProvider({ children }) {
   const uploadImage = async (file) => {
     if (!file) return null
     try {
-      const fileExt = file.name.split('.').pop()
+      // La photo est d'abord allégée (voir compressImage plus haut)
+      const optimized = await compressImage(file)
+
+      const fileExt = optimized.name.split('.').pop()
       const fileName = `${Date.now()}.${fileExt}`
       
-      const { data, error } = await supabase.storage.from('products').upload(fileName, file, { cacheControl: '3600', upsert: false })
+      // cacheControl : 1 an. Chaque photo a un nom unique (date), donc elle ne change jamais :
+      // le navigateur peut la garder en mémoire et ne la retélécharge pas aux visites suivantes.
+      const { data, error } = await supabase.storage.from('products').upload(fileName, optimized, {
+        cacheControl: '31536000',
+        contentType: optimized.type || undefined,
+        upsert: false,
+      })
       if (error) { alert('Erreur Supabase Storage : ' + error.message); return null }
 
       const { data: publicUrlData } = supabase.storage.from('products').getPublicUrl(fileName)
