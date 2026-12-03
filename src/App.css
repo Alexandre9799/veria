@@ -763,13 +763,16 @@ body {
     grid-template-rows: auto 1fr;
     padding: 4rem 1.5rem 2rem;
   }
-  .product-view__media { margin-bottom: 2rem; }
-  .product-view__img-frame { width: 100%; height: 350px; }
-  .product-view__img-wrap { flex-direction: column; }
+  /* L'image prend toujours toute la largeur de l'écran (420 px maximum), quel que soit le nombre de couleurs.
+     Sans width: 100%, elle se rétrécissait autour des pastilles et devenait minuscule avec une seule couleur */
+  .product-view__media { margin-bottom: 2rem; width: 100%; min-width: 0; }
+  .product-view__img-frame { width: 100%; max-width: 420px; height: 350px; }
+  .product-view__img-wrap { flex-direction: column; width: 100%; }
   .product-view__info { max-width: none; }
   .product-view__name { font-size: 1.8rem; }
   
-  .swatches { flex-direction: row; padding-left: 0; gap: 2rem; margin-top: 2rem; }
+  /* Les pastilles passent à la ligne s'il y a beaucoup de couleurs, avec la place pour leurs fils */
+  .swatches { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-left: 0; gap: 3rem 2rem; margin-top: 2rem; }
   .swatch { width: 30px; height: 45px; }
   .swatch__string { height: 30px; }
 
