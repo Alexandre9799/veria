@@ -227,8 +227,8 @@ body {
 }
 
 .garment__img {
-  width: clamp(280px, 35vw, 450px);
-  height: clamp(380px, 55vh, 600px);
+  width: clamp(240px, 30vw, 380px);
+  height: clamp(325px, 47vh, 510px);
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
@@ -780,7 +780,7 @@ body {
 
   /* Accueil sur téléphone : robes un peu plus petites, barre plus proche */
   .rail { --hook: 20px; }
-  .garment__img { width: min(72vw, 300px); height: 350px; }
+  .garment__img { width: min(62vw, 255px); height: 300px; }
   .header { --logo-h: 42px; padding: 1rem; }
   .header__nav-btn { font-size: 0.7rem; letter-spacing: 0.06em; gap: 0.35rem; }
   .header__tagline { font-size: 0.62rem; letter-spacing: 0.14em; }
