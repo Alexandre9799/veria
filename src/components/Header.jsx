@@ -22,7 +22,7 @@ export default function Header({ onOpenCategories }) {
           tabIndex={0}
           aria-label="Retour à l'accueil"
         >
-          <img src="/veria.png" alt={BRAND_NAME} />
+          <img src="/ve.jpeg" alt={BRAND_NAME} width="1054" height="372" />
         </div>
         
         <div className="header__actions">

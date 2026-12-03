@@ -10,6 +10,30 @@ import { supabase } from '../lib/supabase.js'
 
 const AppContext = createContext()
 
+// --- CACHE LOCAL DES PRODUITS ---
+// Les produits et catégories sont gardés sur l'appareil du visiteur.
+// À la visite suivante, la boutique s'affiche tout de suite avec ces données,
+// puis elles sont mises à jour en arrière-plan depuis Supabase.
+const PRODUCTS_CACHE_KEY = 'veria_products_cache'
+const CATEGORIES_CACHE_KEY = 'veria_categories_cache'
+
+function readCache(key) {
+  try {
+    const saved = localStorage.getItem(key)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+function writeCache(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Stockage plein ou bloqué : ce n'est pas grave, la boutique fonctionne sans cache
+  }
+}
+
 // --- ALLÈGEMENT DES PHOTOS ---
 // Avant l'envoi vers Supabase, chaque photo est redimensionnée et compressée.
 // Les photos de téléphone (3 à 8 Mo) deviennent des fichiers de quelques centaines de Ko :
@@ -78,9 +102,11 @@ async function compressImage(file) {
 }
 
 export function AppProvider({ children }) {
-  const [products, setProducts] = useState([])
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading] = useState(true)
+  // Les produits et catégories démarrent avec le cache de l'appareil (s'il existe)
+  const [products, setProducts] = useState(() => readCache(PRODUCTS_CACHE_KEY))
+  const [categories, setCategories] = useState(() => readCache(CATEGORIES_CACHE_KEY))
+  // Pas d'écran de chargement si on a déjà des produits en cache
+  const [loading, setLoading] = useState(() => readCache(PRODUCTS_CACHE_KEY).length === 0)
   const [cart, setCart] = useState(() => {
     const saved = localStorage.getItem('veria_cart')
     return saved ? JSON.parse(saved) : []
@@ -93,12 +119,14 @@ export function AppProvider({ children }) {
     const { data, error } = await supabase.from('products').select('*, categories(name)').order('created_at', { ascending: false })
     if (error) { console.error('Erreur chargement produits:', error); return }
     setProducts(data || [])
+    writeCache(PRODUCTS_CACHE_KEY, data || [])
   }, [])
 
   const fetchCategories = useCallback(async () => {
     const { data, error } = await supabase.from('categories').select('*').order('name')
     if (error) { console.error('Erreur chargement catégories:', error); return }
     setCategories(data || [])
+    writeCache(CATEGORIES_CACHE_KEY, data || [])
   }, [])
 
   useEffect(() => {
@@ -128,6 +156,12 @@ export function AppProvider({ children }) {
   const removeFromCart = (id, size, colorId) => {
     setCart((prev) => prev.filter((item) => !(item.id === id && item.size === size && item.colorId === colorId)))
   }
+
+  // Vide le panier (utilisé juste après l'ouverture de WhatsApp avec la commande)
+  const clearCart = () => setCart([])
+
+  // Remet un panier précédent (utilisé si le client n'a finalement pas envoyé sa commande)
+  const restoreCart = (items) => setCart(items)
 
   const getCartTotal = () => cart.reduce((total, item) => total + item.price * item.quantity, 0)
 
@@ -194,7 +228,7 @@ export function AppProvider({ children }) {
       value={{
         products, categories, loading,
         addProduct, updateProduct, deleteProduct, addCategory, deleteCategory,
-        cart, addToCart, removeFromCart, getCartTotal,
+        cart, addToCart, removeFromCart, clearCart, restoreCart, getCartTotal,
         isCartOpen, setIsCartOpen,
         isAdminOpen, setIsAdminOpen,
         uploadImage,

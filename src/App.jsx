@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useApp } from './context/AppContext.jsx'
@@ -9,8 +9,10 @@ import ProductView from './components/ProductView.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
 import CategoryDrawer from './components/CategoryDrawer.jsx'
 
-import Login from './pages/Login.jsx'
-import Admin from './pages/Admin.jsx'
+// Les pages Connexion et Admin sont chargées seulement quand on les ouvre :
+// les visiteurs de la boutique n'ont pas à les télécharger, la page d'accueil s'affiche plus vite
+const Login = lazy(() => import('./pages/Login.jsx'))
+const Admin = lazy(() => import('./pages/Admin.jsx'))
 
 function Shop() {
   const { products, loading } = useApp()
@@ -57,7 +59,15 @@ function Shop() {
     setSelectedId(filteredProducts[(idx + 1) % filteredProducts.length].id)
   }
 
-  if (loading) return <div className="loading">Chargement de la collection...</div>
+  // Pendant le chargement, l'en-tête (logo, menu, panier) s'affiche déjà : le site paraît immédiat
+  if (loading) {
+    return (
+      <div className="app">
+        <Header onOpenCategories={() => {}} />
+        <div className="loading">Chargement de la collection...</div>
+      </div>
+    )
+  }
 
   return (
     <div className="app" data-mode={mode}>
@@ -105,11 +115,14 @@ function Shop() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Shop />} />
-        <Route path="/connexion" element={<Login />} />
-        <Route path="/admin" element={<Admin />} />
-      </Routes>
+      {/* Suspense : message affiché pendant le chargement d'une page à la demande (Connexion, Admin) */}
+      <Suspense fallback={<div className="loading">Chargement...</div>}>
+        <Routes>
+          <Route path="/" element={<Shop />} />
+          <Route path="/connexion" element={<Login />} />
+          <Route path="/admin" element={<Admin />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

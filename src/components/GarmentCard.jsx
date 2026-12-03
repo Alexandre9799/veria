@@ -6,6 +6,8 @@ import { getProductImage } from '../data/products.js'
 const TOUCH_UNFOLD_DELAY = 120
 // Au-delà de cette durée d'appui (en ms), la robe est juste dépliée : on n'ouvre pas la fiche au relâchement
 const LONG_PRESS = 350
+// Les premières robes (celles visibles en arrivant) sont chargées tout de suite, les autres au fil du défilement
+const EAGER_COUNT = 4
 
 export default function GarmentCard({ product, index, isActive, onSelect }) {
   const [isHovered, setIsHovered] = useState(false)
@@ -22,6 +24,7 @@ export default function GarmentCard({ product, index, isActive, onSelect }) {
   const mainColorId = product.colors?.[0]?.id
   const frontImg = getProductImage(product, mainColorId, 'front')
   const sideImg = getProductImage(product, mainColorId, 'side') || frontImg
+  const loadingMode = index < EAGER_COUNT ? 'eager' : 'lazy'
 
   // --- SUIVI DU DOIGT (MOBILE / TABLETTE) ---
   // On écoute tout l'écran : ces événements continuent d'arriver même quand le portant défile.
@@ -174,7 +177,8 @@ export default function GarmentCard({ product, index, isActive, onSelect }) {
         src={sideImg}
         alt=""
         draggable="false"
-        loading="lazy"
+        loading={loadingMode}
+        decoding="async"
         animate={{ opacity: isHovered ? 0 : 1 }}
         transition={{ duration: 0.3 }}
         style={{ position: 'absolute', top: '0', left: 0, right: 0, margin: '0 auto' }}
@@ -187,7 +191,8 @@ export default function GarmentCard({ product, index, isActive, onSelect }) {
         src={frontImg}
         alt=""
         draggable="false"
-        loading="lazy"
+        loading={loadingMode}
+        decoding="async"
         initial={{ opacity: 0 }}
         animate={{ opacity: isHovered ? 1 : 0 }}
         transition={{ duration: 0.3 }}

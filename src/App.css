@@ -3,7 +3,7 @@
 /* RÔLE : Design complet de la boutique VERIA     */
 /* ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* Les polices Inter et Cormorant Garamond sont chargées dans index.html (plus rapide) */
 
 /* ===== LAYOUT GÉNÉRAL ===== */
 :root {
@@ -42,13 +42,18 @@ body {
 
 /* ===== EN-TÊTE (Header) ===== */
 .header {
+  /* Hauteur du logo, utilisée aussi pour la hauteur de la ligne du haut */
+  --logo-h: 64px;
   position: relative;
   z-index: 100;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.8rem 2rem 1.2rem;
-  background: var(--bg);
+  padding: 1.4rem 2rem;
+  /* En-tête noir, assorti au fond noir du logo */
+  background: var(--black);
+  color: var(--cream);
+  border-bottom: 1px solid rgba(184, 146, 63, 0.45);
 }
 
 .header__top {
@@ -58,6 +63,7 @@ body {
   width: 100%;
   max-width: 1400px;
   position: relative;
+  min-height: var(--logo-h);
 }
 
 .header__nav-btn {
@@ -68,13 +74,13 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.1em;
   cursor: pointer;
-  color: var(--ink);
+  color: var(--cream);
   display: flex;
   align-items: center;
   gap: 0.5rem;
   transition: color 0.25s ease;
 }
-.header__nav-btn:hover { color: var(--gold-dark); }
+.header__nav-btn:hover { color: var(--gold); }
 .header__nav-icon { font-size: 1.2rem; }
 
 .header__logo {
@@ -82,8 +88,10 @@ body {
   left: 50%;
   transform: translateX(-50%);
   cursor: pointer;
+  /* Le fond noir du logo se fond dans l'en-tête : seules les lettres claires restent visibles */
+  mix-blend-mode: screen;
 }
-.header__logo img { height: 45px; width: auto; transition: transform 0.3s ease; }
+.header__logo img { height: var(--logo-h); width: auto; transition: transform 0.3s ease; }
 .header__logo:hover img { transform: scale(1.05); }
 
 .header__actions { display: flex; align-items: center; }
@@ -93,18 +101,18 @@ body {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--ink);
+  color: var(--cream);
   padding: 5px;
   transition: transform 0.2s, color 0.25s ease;
 }
-.cart-btn:hover { transform: scale(1.1); color: var(--gold-dark); }
+.cart-btn:hover { transform: scale(1.1); color: var(--gold); }
 
 .cart-btn__badge {
   position: absolute;
   top: -4px;
   right: -6px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--gold);
+  color: var(--black);
   font-size: 0.65rem;
   font-weight: 700;
   width: 18px; height: 18px;
@@ -114,7 +122,7 @@ body {
 
 .header__tagline {
   font-size: 0.75rem;
-  color: var(--ink-soft);
+  color: rgba(246, 239, 226, 0.75);
   text-transform: uppercase;
   letter-spacing: 0.2em;
   margin-top: 1rem;
@@ -770,12 +778,12 @@ body {
   /* Accueil sur téléphone : robes un peu plus petites, barre plus proche */
   .rail { --hook: 20px; }
   .garment__img { width: 150px; height: clamp(220px, 36vh, 320px); }
-  .header { padding: 1.2rem 1rem 1rem; }
+  .header { --logo-h: 42px; padding: 1rem; }
+  .header__nav-btn { font-size: 0.7rem; letter-spacing: 0.06em; gap: 0.35rem; }
   .header__tagline { font-size: 0.62rem; letter-spacing: 0.14em; }
   .cart-header h2 { font-size: 1.4rem; }
   
   .upload-grid { grid-template-columns: 1fr 1fr; }
-  .header__logo img { height: 35px; }
   .admin-page { padding: 2rem 1rem; }
   .admin-form-card { padding: 1.5rem; }
   .add-color-row { flex-direction: column; align-items: stretch; }

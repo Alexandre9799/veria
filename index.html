@@ -6,12 +6,60 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="UNKNOWN — boutique de mode minimaliste. Une collection suspendue."
+      content="VERIA — Le code du luxe adapté au budget du quotidien. Découvrez notre collection de robes."
     />
-    <title>UNKNOWN</title>
+    <title>VERIA</title>
+
+    <!-- Polices (Inter et Cormorant Garamond) : connexion anticipée, puis chargement sans bloquer l'affichage -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
+
+    <!-- Le logo est chargé en priorité -->
+    <link rel="preload" as="image" href="/ve.jpeg" />
+
+    <!-- Connexion anticipée à Supabase : remplace VOTRE-PROJET par l'adresse de ton projet, puis enlève les signes de commentaire -->
+    <!-- <link rel="preconnect" href="https://VOTRE-PROJET.supabase.co" crossorigin /> -->
+
+    <style>
+      /* Écran d'attente affiché dès l'ouverture, avant que le site soit prêt (React le remplace automatiquement) */
+      html, body { margin: 0; background: #ffffff; }
+      .splash {
+        display: flex; align-items: center; justify-content: center;
+        height: 156px;
+        background: #0b0b0b;
+        border-bottom: 1px solid rgba(184, 146, 63, 0.45);
+      }
+      .splash img {
+        height: 64px; width: auto;
+        mix-blend-mode: screen;
+        animation: splash-pulse 1.6s ease-in-out infinite;
+      }
+      @keyframes splash-pulse {
+        0%, 100% { opacity: 0.6; }
+        50% { opacity: 1; }
+      }
+      @media (max-width: 768px) {
+        .splash { height: 120px; }
+        .splash img { height: 42px; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash"><img src="/ve.jpeg" alt="VERIA" /></div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -13,7 +13,8 @@ export default function ProductView({
 }) {
   const { addToCart } = useApp()
   const [shake, setShake] = useState(false)
-  const [quantity, setQuantity] = useState(1)
+  // La quantité est gardée sous forme de texte : ainsi on peut effacer le "1" et taper un autre nombre
+  const [quantity, setQuantity] = useState('1')
 
   // --- PRÉCHARGEMENT DES IMAGES ---
   // Dès l'ouverture de la fiche, on télécharge en arrière-plan toutes les vues
@@ -51,13 +52,23 @@ export default function ProductView({
       setTimeout(() => setShake(false), 400)
       return
     }
-    addToCart(product, size, colorId, quantity)
+    // Champ vide : on prend 1. Le zéro n'est jamais possible
+    const finalQuantity = Math.max(1, parseInt(quantity, 10) || 1)
+    setQuantity(String(finalQuantity))
+    addToCart(product, size, colorId, finalQuantity)
   }
 
+  // On accepte uniquement des chiffres (3 au maximum), et jamais 0 :
+  // un "0" tapé seul est ignoré, et "05" devient "5". Le champ peut être vide pendant la saisie.
   const handleQuantityChange = (e) => {
-    let val = parseInt(e.target.value)
-    if (isNaN(val) || val < 1) val = 1
+    let val = e.target.value.replace(/\D/g, '').slice(0, 3)
+    val = val.replace(/^0+/, '')
     setQuantity(val)
+  }
+
+  // Si le client quitte le champ vide, on remet 1
+  const handleQuantityBlur = () => {
+    if (!quantity) setQuantity('1')
   }
 
   return (
@@ -109,12 +120,17 @@ export default function ProductView({
         <SizeSelector sizes={product.sizes} selected={size} onSelect={onSizeChange} shake={shake} />
 
         <div className="quantity-selector">
-          <label>Quantité</label>
+          <label htmlFor="product-quantity">Quantité</label>
           <input 
-            type="number" 
-            min="1" 
+            id="product-quantity"
+            type="text" 
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={3}
             value={quantity} 
             onChange={handleQuantityChange} 
+            onBlur={handleQuantityBlur}
+            onFocus={(e) => e.target.select()}
           />
         </div>
 

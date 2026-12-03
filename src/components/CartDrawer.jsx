@@ -5,31 +5,36 @@
 // UTILISÉ PAR : src/App.jsx
 // ============================================
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useApp } from '../context/AppContext.jsx'
 import { getProductImage, BRAND_NAME } from '../data/products.js'
 
 // Numéro WhatsApp de l'administrateur, au format international sans "+" ni espaces.
-// 229 = indicatif du Bénin, suivi du numéro 0146078042. Pour le changer, modifie seulement cette ligne.
-const WHATSAPP_NUMBER = '2290146078042'
+// 229 = indicatif du Bénin, suivi du numéro 0197464043. Pour le changer, modifie seulement cette ligne.
+const WHATSAPP_NUMBER = '2290197464043'
 
 // Écrit un montant avec des espaces normaux (ex. 15 000), lisibles aussi dans WhatsApp
 const formatMoney = (n) => n.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')
 
 export default function CartDrawer() {
-  const { cart, isCartOpen, setIsCartOpen, removeFromCart, getCartTotal } = useApp()
+  const { cart, isCartOpen, setIsCartOpen, removeFromCart, getCartTotal, clearCart, restoreCart } = useApp()
 
   // Informations du client pour la commande
   const [customer, setCustomer] = useState({ name: '', phone: '', address: '' })
   const [errors, setErrors] = useState({})
-  const [sent, setSent] = useState(false)
+  // Copie du panier envoyé sur WhatsApp, gardée au cas où le client n'enverrait finalement pas sa commande
+  const [lastOrder, setLastOrder] = useState(null)
+
+  // Dès que le client ajoute un nouvel article, la copie de la commande précédente n'est plus utile
+  useEffect(() => {
+    if (cart.length > 0 && lastOrder) setLastOrder(null)
+  }, [cart, lastOrder])
 
   const handleField = (field, value) => {
     setCustomer({ ...customer, [field]: value })
     // On efface l'erreur du champ dès que le client le corrige
     if (errors[field]) setErrors({ ...errors, [field]: false })
-    setSent(false)
   }
 
   // Vérifie que les trois informations sont remplies
@@ -71,7 +76,8 @@ export default function CartDrawer() {
     ].join('\n')
   }
 
-  // Ouvre WhatsApp avec le message déjà rédigé (le client n'a plus qu'à appuyer sur Envoyer)
+  // Ouvre WhatsApp avec le message déjà rédigé (le client n'a plus qu'à appuyer sur Envoyer),
+  // puis vide automatiquement le panier
   const handleCheckout = (e) => {
     e.preventDefault()
     if (!validate()) return
@@ -80,7 +86,16 @@ export default function CartDrawer() {
     const win = window.open(url, '_blank')
     // Si le navigateur bloque la nouvelle fenêtre, on ouvre WhatsApp dans cet onglet
     if (!win) window.location.href = url
-    setSent(true)
+
+    // Le panier se vide, mais on en garde une copie pour pouvoir le récupérer si besoin
+    setLastOrder(cart)
+    clearCart()
+  }
+
+  // Le client n'a finalement pas envoyé sa commande : on lui rend son panier
+  const handleRestore = () => {
+    restoreCart(lastOrder)
+    setLastOrder(null)
   }
 
   return (
@@ -111,7 +126,20 @@ export default function CartDrawer() {
 
             <div className="cart-items">
               {cart.length === 0 ? (
-                <p className="cart-empty">Votre panier est vide.</p>
+                lastOrder ? (
+                  // Message affiché juste après l'envoi de la commande
+                  <div className="cart-empty">
+                    <p>Merci ! Votre commande a été préparée sur WhatsApp.</p>
+                    <p className="checkout-note">
+                      Si vous n'avez pas appuyé sur Envoyer dans WhatsApp, vous pouvez récupérer votre panier.
+                    </p>
+                    <button type="button" className="btn-secondary" style={{ marginTop: '1.2rem' }} onClick={handleRestore}>
+                      Récupérer mon panier
+                    </button>
+                  </div>
+                ) : (
+                  <p className="cart-empty">Votre panier est vide.</p>
+                )
               ) : (
                 cart.map((item, idx) => (
                   <div key={`${item.id}-${item.size}-${item.colorId}-${idx}`} className="cart-item">
@@ -181,9 +209,7 @@ export default function CartDrawer() {
                   </button>
 
                   <p className="checkout-note">
-                    {sent
-                      ? "WhatsApp s'est ouvert avec votre commande : appuyez sur Envoyer pour la valider."
-                      : "WhatsApp s'ouvrira avec votre commande déjà rédigée. Il vous restera à appuyer sur Envoyer."}
+                    WhatsApp s'ouvrira avec votre commande déjà rédigée. Il vous restera à appuyer sur Envoyer.
                   </p>
                 </form>
               </div>

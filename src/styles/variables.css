@@ -3,9 +3,6 @@
 /* RÔLE : Variables globales (couleurs, polices) */
 /* ============================================ */
 
-/* Police serif élégante pour les titres (chargée ici, index.html reste intact) */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap');
-
 :root {
   /* Couleurs VERIA */
   --bg: #ffffff;
@@ -21,8 +18,13 @@
   --bg-soft: #faf8f4;
   --danger: #d64545;
 
+  /* Noir de l'en-tête (assorti au logo) et crème des textes sur fond noir */
+  --black: #0b0b0b;
+  --cream: #f6efe2;
+
   /* Typographie */
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Police serif élégante pour les titres (chargée depuis index.html pour un affichage plus rapide) */
   --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --tracking-title: 0.18em;
   --tracking-label: 0.12em;
